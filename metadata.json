@@ -1,0 +1,6 @@
+{
+  "name": "ติวสอบกลางภาค ม.6/603 — Zero to Hero",
+  "description": "คลังบทเรียน Zero to Hero ทริคจำ ข้อสอบพร้อมเฉลยละเอียดทุกข้อ ห้องแล็บคำนวณสถิติและฟิสิกส์ พร้อมระบบวิเคราะห์จุดอ่อนจุดแข็งรายบุคคล สำหรับนักเรียน ม.6/603",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
