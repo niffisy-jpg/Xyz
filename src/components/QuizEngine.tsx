@@ -11,10 +11,12 @@ import {
   Lightbulb,
   Flag,
   RotateCcw,
+  MessageSquareWarning,
 } from 'lucide-react';
 import type { AttemptRecord, Question, QuizSessionSummary, SavedQuizDraft } from '../types/study';
 import { formatSavedTime } from '../utils/storage';
 import { clearSingleQuestionState, hasMeaningfulDraftContent } from '../utils/quizState';
+import { buildQuestionIssueUrl } from '../utils/issueReport';
 
 interface QuizEngineProps {
   title: string;
@@ -397,6 +399,12 @@ export function QuizEngine({
     const answeredCount = Object.keys(answers).length;
     const correctCount = questions.filter((q) => answers[q.id] === q.correctIndex).length;
     const hintsUsedCount = Object.values(hintsUsed).filter(Boolean).length;
+    const flaggedCount = Object.values(flagged).filter(Boolean).length;
+    const answeredTimeSec = questions.reduce(
+      (total, question) => total + (answers[question.id] !== undefined ? timeSpentMapRef.current[question.id] ?? 0 : 0),
+      0,
+    );
+    const averageTimeSec = answeredCount > 0 ? Math.round(answeredTimeSec / answeredCount) : 0;
     const pct = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
 
     return (
@@ -409,6 +417,9 @@ export function QuizEngine({
               <p className="mt-1 text-sm text-slate-600 tabular-nums">
                 ตอบถูก {correctCount} จาก {questions.length} ข้อ (ตอบไป {answeredCount} ข้อ
                 {hintsUsedCount > 0 ? ` · ใช้คำใบ้ ${hintsUsedCount} ข้อ` : ''})
+              </p>
+              <p className="mt-1 text-xs text-slate-500 tabular-nums">
+                เวลาเฉลี่ย {answeredCount > 0 ? `${averageTimeSec} วินาที/ข้อ` : '—'} · ปักธงไว้ {flaggedCount} ข้อ
               </p>
             </div>
             <div className="text-left sm:text-right">
@@ -828,6 +839,21 @@ export function QuizEngine({
                 <Flag className="h-3 w-3" aria-hidden="true" />
                 ปักธง
               </button>
+              <a
+                href={buildQuestionIssueUrl({
+                  id: currentQ.id,
+                  subjectId: currentQ.subjectId,
+                  subjectName: getSubjectName(currentQ.subjectId),
+                  prompt: currentQ.prompt,
+                })}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                aria-label={`แจ้งจุดผิดของโจทย์ ${currentQ.id} บน GitHub`}
+              >
+                <MessageSquareWarning className="h-3 w-3" aria-hidden="true" />
+                แจ้งจุดผิด
+              </a>
               <button
                 type="button"
                 onClick={() => onToggleBookmark(currentQ.id)}

@@ -44,8 +44,8 @@ test('all Room 603 exam subjects have valid structure, shortcuts, and unique IDs
       }
       const tQuestions = subj.questions.filter((q) => q.topicId === topic.id);
       assert.ok(
-        tQuestions.length >= 6,
-        `Topic ${topic.id} in ${subj.id} should have >= 6 questions, got ${tQuestions.length}`,
+        tQuestions.length >= 8,
+        `Topic ${topic.id} in ${subj.id} should have >= 8 questions, got ${tQuestions.length}`,
       );
     }
 
@@ -78,31 +78,27 @@ test('chemElectro has sheet-aligned + A-Level depth: 9 topics and >= 100 questio
   assert.ok(chem.questions.length >= 100, `Expected >= 100 chem questions, got ${chem.questions.length}`);
 });
 
-test('no raw markdown (** or backticks) leaks into plain-text lesson or quiz strings', () => {
+test('no raw Markdown or LaTeX syntax leaks into rendered subject strings', () => {
   const leaks: string[] = [];
-  const check = (label: string, text?: string) => {
-    if (!text) return;
-    if (text.includes('**') || text.includes('`')) {
-      leaks.push(`${label}: ${text.slice(0, 80)}`);
+  const scan = (value: unknown, label: string) => {
+    if (typeof value === 'string') {
+      const rawLatex = ['\\frac', '\\sqrt', '\\cdot', '\\begin', '\\end', '\\(', '\\['].some((token) => value.includes(token));
+      if (value.includes('**') || value.includes('`') || rawLatex) {
+        leaks.push(`${label}: ${value.slice(0, 80)}`);
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => scan(item, `${label}[${index}]`));
+      return;
+    }
+    if (value && typeof value === 'object') {
+      Object.entries(value).forEach(([key, item]) => scan(item, `${label}.${key}`));
     }
   };
-  for (const subj of SUBJECTS) {
-    for (const topic of subj.topics) {
-      topic.sections.forEach((sec, si) => {
-        sec.body?.forEach((line, li) => check(`${topic.id}:sec${si}:body${li}`, line));
-        check(`${topic.id}:sec${si}:originTitle`, sec.origin?.title);
-        sec.origin?.steps.forEach((st, oi) => check(`${topic.id}:sec${si}:origin${oi}`, st));
-        check(`${topic.id}:sec${si}:originInsight`, sec.origin?.insight);
-        check(`${topic.id}:sec${si}:calloutTitle`, sec.callout?.title);
-        check(`${topic.id}:sec${si}:calloutContent`, sec.callout?.content);
-      });
-    }
-    for (const q of subj.questions) {
-      check(`${q.id}:hint`, q.hint);
-      q.explanation.forEach((ex, ei) => check(`${q.id}:exp${ei}`, ex));
-    }
-  }
-  assert.deepEqual(leaks, [], `Raw markdown leaks found:\n${leaks.slice(0, 15).join('\n')}`);
+
+  SUBJECTS.forEach((subject) => scan(subject, subject.id));
+  assert.deepEqual(leaks, [], `Raw markup leaks found:\n${leaks.slice(0, 15).join('\n')}`);
 });
 
 test('engEssay covers all 4 midterm parts (>= 50 questions) and all 10 verbatim thesis examples', () => {
@@ -126,6 +122,25 @@ test('engEssay covers all 4 midterm parts (>= 50 questions) and all 10 verbatim 
   ];
   for (const example of expectedThesisExamples) {
     assert.ok(serialized.includes(example), `Missing verbatim thesis statement: ${example}`);
+  }
+});
+
+test('all referenced lesson and question images exist under public and use root-relative paths', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const imageRefs = SUBJECTS.flatMap((subject) => [
+    ...subject.questions.flatMap((question) => question.image ? [question.image] : []),
+    ...subject.topics.flatMap((topic) => topic.sections.flatMap((section) => [
+      ...(section.image ? [section.image] : []),
+      ...(section.images ?? []),
+    ])),
+  ]);
+
+  for (const image of imageRefs) {
+    assert.ok(image.src.startsWith('/'), `Image should use a root-relative URL: ${image.src}`);
+    const diskPath = path.join(process.cwd(), 'public', image.src.slice(1));
+    assert.ok(fs.existsSync(diskPath), `Missing referenced image: ${image.src}`);
+    assert.ok(image.alt.trim().length > 0, `Missing image alt text: ${image.src}`);
   }
 });
 

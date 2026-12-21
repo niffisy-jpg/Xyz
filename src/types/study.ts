@@ -258,4 +258,4 @@ export interface WeaknessReport {
   recommendations: { title: string; reason: string; subjectId: string; topicId: string; actionType: 'lesson' | 'quiz' }[];
 }
 
-export type AppView = 'dashboard' | 'subjects' | 'exam' | 'tools' | 'analytics';
+export type AppView = 'dashboard' | 'subjects' | 'exam' | 'tools' | 'analytics' | 'cheatsheet';

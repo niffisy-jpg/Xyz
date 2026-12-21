@@ -7,6 +7,7 @@ interface AnalyticsViewProps {
   report: WeaknessReport;
   allQuestions: Question[];
   onStartRetry: (questionIds: string[], title: string) => void;
+  onStartWeaknessDrill: () => void;
   onOpenTopic: (subjectId: string, topicId: string) => void;
   onLoadDemo: () => void;
   onOpenProfiles: () => void;
@@ -18,6 +19,7 @@ export function AnalyticsView({
   report,
   allQuestions,
   onStartRetry,
+  onStartWeaknessDrill,
   onOpenTopic,
   onLoadDemo,
   onOpenProfiles,
@@ -67,6 +69,15 @@ export function AnalyticsView({
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onStartWeaknessDrill}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#be185d] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#9d174d] whitespace-nowrap shrink-0"
+              title="สร้างแบบฝึก 20 ข้อจากข้อที่ผิดและหัวข้อที่แม่นยำน้อยที่สุด"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              ซ่อมจุดอ่อน 20 ข้อ
+            </button>
             <button
               type="button"
               onClick={onOpenProfiles}
