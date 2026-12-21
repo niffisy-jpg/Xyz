@@ -1,4 +1,4 @@
-import { BookOpen, BarChart3, ClipboardCheck, LayoutGrid, Wrench, UserCircle2, Filter } from 'lucide-react';
+import { BookOpen, BarChart3, ClipboardCheck, LayoutGrid, Wrench, UserCircle2, Filter, Sparkles } from 'lucide-react';
 import type { AppView, StudentProfile } from '../types/study';
 
 interface TopBarProps {
@@ -15,6 +15,7 @@ const NAV_ITEMS: { id: AppView; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'exam', label: 'สอบจำลอง', icon: ClipboardCheck },
   { id: 'tools', label: 'เครื่องมือ', icon: Wrench },
   { id: 'analytics', label: 'วิเคราะห์ผล', icon: BarChart3 },
+  { id: 'cheatsheet', label: 'สรุปด่วน', icon: Sparkles },
 ];
 
 export function TopBar({
@@ -25,7 +26,7 @@ export function TopBar({
   onOpenExcluded,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="app-topbar sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Wordmark */}
         <button
@@ -47,7 +48,7 @@ export function TopBar({
         </button>
 
         {/* Center: Primary Navigation */}
-        <nav aria-label="เมนูหลัก" className="hidden md:flex items-center gap-1">
+        <nav aria-label="เมนูหลัก" className="hidden lg:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
@@ -96,7 +97,7 @@ export function TopBar({
       {/* Mobile Nav Strip */}
       <nav
         aria-label="เมนูหลักมือถือ"
-        className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 hide-scrollbar"
+        className="flex lg:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 hide-scrollbar"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

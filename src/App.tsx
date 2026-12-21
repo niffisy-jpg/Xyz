@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
 import { SUBJECTS, EXCLUDED_SUBJECTS, getAllQuestions, getAllFlashcards, getSubjectById } from './data';
 import { buildWeaknessReport } from './utils/analytics';
 import {
@@ -15,6 +15,7 @@ import {
   removeQuizDraft,
 } from './utils/storage';
 import { getQuestionHint } from './utils/hintHelper';
+import { buildWeaknessDrillQuestions } from './utils/weaknessDrill';
 import type {
   AppStateStorage,
   AppView,
@@ -25,12 +26,16 @@ import type {
   StudentProfile,
 } from './types/study';
 import { TopBar } from './components/TopBar';
-import { DashboardView } from './components/DashboardView';
-import { SubjectDetailView } from './components/SubjectDetailView';
-import { ExamSetupView } from './components/ExamSetupView';
-import { QuizEngine } from './components/QuizEngine';
-import { AnalyticsView } from './components/AnalyticsView';
-import { ToolsView, type ToolsTab } from './components/ToolsView';
+import type { ToolsTab } from './components/ToolsView';
+import { RouteChunkBoundary } from './components/RouteChunkBoundary';
+
+const DashboardView = lazy(() => import('./components/DashboardView').then((module) => ({ default: module.DashboardView })));
+const SubjectDetailView = lazy(() => import('./components/SubjectDetailView').then((module) => ({ default: module.SubjectDetailView })));
+const ExamSetupView = lazy(() => import('./components/ExamSetupView').then((module) => ({ default: module.ExamSetupView })));
+const QuizEngine = lazy(() => import('./components/QuizEngine').then((module) => ({ default: module.QuizEngine })));
+const AnalyticsView = lazy(() => import('./components/AnalyticsView').then((module) => ({ default: module.AnalyticsView })));
+const CheatSheetView = lazy(() => import('./components/CheatSheetView').then((module) => ({ default: module.CheatSheetView })));
+const ToolsView = lazy(() => import('./components/ToolsView').then((module) => ({ default: module.ToolsView })));
 import { ExcludedModal } from './components/ExcludedModal';
 import { ProfileModal } from './components/ProfileModal';
 
@@ -214,6 +219,15 @@ export default function App() {
     [handleStartExam],
   );
 
+  const handleStartWeaknessDrill = useCallback(() => {
+    const drill = buildWeaknessDrillQuestions(allQuestions, report, 20);
+    if (drill.length === 0) return;
+    handleStartRetry(
+      drill.map((question) => question.id),
+      `Weakness Drill · ซ่อมจุดอ่อน ${drill.length} ข้อ`,
+    );
+  }, [allQuestions, handleStartRetry, report]);
+
   const handleCompleteSession = useCallback(
     (attempts: AttemptRecord[], summary: QuizSessionSummary) => {
       const slotKey = getQuizDraftKey(summary.subjectId, summary.topicId, summary.mode);
@@ -368,7 +382,15 @@ export default function App() {
       />
 
       <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {activeQuiz ? (
+        <RouteChunkBoundary key={activeQuiz ? `quiz-${activeQuiz.sessionKey}` : activeView}>
+          <Suspense
+            fallback={(
+              <div className="flex min-h-48 items-center justify-center rounded-2xl border border-slate-200 bg-white p-6 text-sm font-medium text-slate-600" role="status">
+                กำลังเปิดหน้าที่เลือก…
+              </div>
+            )}
+          >
+          {activeQuiz ? (
           <QuizEngine
             key={activeQuiz.sessionKey}
             title={activeQuiz.title}
@@ -440,21 +462,26 @@ export default function App() {
             profile={activeProfile}
             onToggleKnownFlashcard={handleToggleKnownFlashcard}
           />
+        ) : activeView === 'cheatsheet' ? (
+          <CheatSheetView subjects={SUBJECTS} onOpenTopic={handleOpenSubject} />
         ) : (
           <AnalyticsView
             profile={activeProfile}
             report={report}
             allQuestions={allQuestions}
             onStartRetry={handleStartRetry}
+            onStartWeaknessDrill={handleStartWeaknessDrill}
             onOpenTopic={handleOpenSubject}
             onLoadDemo={handleLoadDemo}
             onOpenProfiles={() => setShowProfiles(true)}
             getSubjectName={getSubjectName}
           />
         )}
+          </Suspense>
+        </RouteChunkBoundary>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-12">
+      <footer className="app-footer border-t border-slate-200 bg-white mt-12">
         <div className="mx-auto flex max-w-[1380px] flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
             ติวกลางภาค ม.6/603 ภาคเรียนที่ 2/2569 · รวมเฉพาะ 11 วิชาที่สอบข้อเขียนแบบละเอียดสูงสุด ({allQuestions.length} ข้อ)

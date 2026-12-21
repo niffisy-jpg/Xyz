@@ -238,7 +238,7 @@ describe('Quiz draft persistence & file backup (.json)', () => {
 describe('Universal non-spoiler hints', () => {
   it('provides a meaningful, non-spoiler Thai hint for every single question in the bank', () => {
     const allQuestions = getAllQuestions();
-    assert.ok(allQuestions.length >= 470, `Expected >=470 questions, got ${allQuestions.length}`);
+    assert.ok(allQuestions.length >= 648, `Expected >=648 questions, got ${allQuestions.length}`);
 
     const topicMap = new Map(
       SUBJECTS.flatMap((s) => s.topics.map((t) => [t.id, t] as const)),

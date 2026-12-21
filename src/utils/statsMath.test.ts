@@ -10,6 +10,12 @@ import {
   parseNumberList,
 } from './statsMath';
 
+test('a one-value data set reports that only value as its mode', () => {
+  const result = computeRawStats([7]);
+  assert.ok(result);
+  assert.deepEqual(result.modes, [7]);
+});
+
 test('parseNumberList handles spaces, commas, semicolons, and ignores blanks', () => {
   assert.deepEqual(parseNumberList('10, 20; 30   40\n50'), [10, 20, 30, 40, 50]);
 });

@@ -177,7 +177,7 @@ export function SubjectDetailView({
         </aside>
 
         {/* Lesson Content */}
-        <article className="lg:col-span-8 xl:col-span-9 space-y-5">
+        <article className="lesson-reading lg:col-span-8 xl:col-span-9 space-y-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6">
             {/* Topic Title Bar */}
             <div className="border-b border-slate-100 pb-5">
@@ -208,6 +208,7 @@ export function SubjectDetailView({
                       <button
                         type="button"
                         onClick={() => onStartQuiz(subject.id, topic.id)}
+                        id={`topic-quiz-${topic.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[#be185d] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#9d174d] whitespace-nowrap shrink-0 transition-colors"
                       >
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -235,21 +236,46 @@ export function SubjectDetailView({
             </div>
 
             {/* Zero to Hero Intro */}
-            <div className="rounded-xl bg-slate-50 p-4 border border-slate-200/80">
+            <div className="rounded-xl border border-slate-200 border-l-4 border-l-[#16324f] bg-slate-50 p-4">
               <p className="text-xs font-bold text-[#16324f] flex items-center gap-1.5">
                 <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
                 ปูพื้นฐานแบบ Zero to Hero
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{topic.zeroToHeroIntro}</p>
+              <p className="lesson-copy mt-1.5 text-[15px] leading-[1.85] text-slate-700">{topic.zeroToHeroIntro}</p>
             </div>
+
+            <nav aria-label={`สารบัญย่อย ${topic.title}`} className="rounded-xl border border-slate-200 bg-white px-3 py-3">
+              <p className="mb-2 text-xs font-bold text-slate-700">ข้ามไปยังหัวข้อ</p>
+              <div className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar">
+                {topic.sections.map((section, index) => (
+                  <a
+                    key={`${section.heading}-${index}`}
+                    href={`#lesson-section-${topic.id}-${index}`}
+                    className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-[#16324f] hover:text-[#16324f]"
+                  >
+                    {section.heading}
+                  </a>
+                ))}
+                {topic.workedExamples && topic.workedExamples.length > 0 && (
+                  <a href={`#topic-examples-${topic.id}`} className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+                    ตัวอย่างทำโจทย์
+                  </a>
+                )}
+                {topicQuestions.length > 0 && (
+                  <a href={`#topic-quiz-${topic.id}`} className="shrink-0 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-900">
+                    ไปฝึก {topicQuestions.length} ข้อ
+                  </a>
+                )}
+              </div>
+            </nav>
 
             {/* Sections */}
             <div className="divide-y divide-slate-100">
               {topic.sections.map((sec, sIdx) => (
-                <section key={sIdx} className={`space-y-3.5 ${sIdx === 0 ? 'pb-6' : 'py-6'} ${sIdx === topic.sections.length - 1 ? 'pb-0' : ''}`}>
+                <section id={`lesson-section-${topic.id}-${sIdx}`} key={sIdx} className={`scroll-mt-28 space-y-3.5 ${sIdx === 0 ? 'pb-6' : 'py-6'} ${sIdx === topic.sections.length - 1 ? 'pb-0' : ''}`}>
                   <h3 className="text-base sm:text-[17px] font-bold text-slate-900 leading-snug">{sec.heading}</h3>
                   {(sec.body ?? []).map((para, pIdx) => (
-                    <p key={pIdx} className="text-sm leading-[1.75] text-slate-700 whitespace-pre-line max-w-[75ch]">
+                    <p key={pIdx} className="lesson-copy max-w-[75ch] text-[15px] leading-[1.85] text-slate-700 whitespace-pre-line">
                       {para}
                     </p>
                   ))}
@@ -265,20 +291,21 @@ export function SubjectDetailView({
                   {sec.formula && (() => {
                     const vars = sec.formulaVars ?? getFormulaLegend(topic.id, sIdx, sec.formula);
                     return (
-                      <div className="rounded-xl border border-slate-200 bg-[#f8fafc] px-4 py-3.5 space-y-2.5">
+                      <div className="rounded-xl border border-sky-200 border-l-4 border-l-sky-600 bg-sky-50/70 px-4 py-3.5 space-y-2.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-sky-800">สูตร / ความสัมพันธ์</p>
                         <p className="math-formula text-sm sm:text-[15px] font-semibold text-[#16324f] break-words">
                           {sec.formula}
                         </p>
                         {sec.formulaNote && (
-                          <p className="text-xs text-slate-500">{sec.formulaNote}</p>
+                          <p className="text-sm leading-relaxed text-slate-700">{sec.formulaNote}</p>
                         )}
                         {vars && vars.length > 0 && (
                           <div className="border-t border-slate-200/80 pt-2.5">
-                            <p className="text-[11px] font-bold text-slate-600 mb-1.5">ความหมายตัวแปร</p>
+                            <p className="mb-1.5 text-[11px] font-bold text-sky-900">ความหมายตัวแปร</p>
                             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                               {vars.map((v, vIdx) => (
-                                <div key={vIdx} className="flex items-start gap-2 text-xs leading-snug">
-                                  <span className="math-formula shrink-0 rounded bg-white border border-slate-200 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#16324f]">
+                                <div key={vIdx} className="flex items-start gap-2 text-sm leading-relaxed">
+                                  <span className="math-formula shrink-0 rounded border border-sky-200 bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-sky-900">
                                     {v.symbol}
                                   </span>
                                   <span className="text-slate-700 pt-0.5">
@@ -365,7 +392,7 @@ export function SubjectDetailView({
                   )}
 
                   {sec.origin && (
-                    <div className="rounded-xl border border-indigo-200/90 bg-indigo-50/45 p-4 space-y-2.5">
+                    <div className="rounded-xl border border-indigo-200 border-l-4 border-l-indigo-600 bg-indigo-50/45 p-4 space-y-2.5">
                       <p className="text-xs sm:text-sm font-bold text-indigo-950 flex items-center gap-1.5">
                         <Compass className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
                         {sec.origin.title ?? 'ที่มาของสูตร — ทำไมถึงหน้าตาแบบนี้?'}
@@ -387,14 +414,14 @@ export function SubjectDetailView({
                     <div
                       className={`rounded-xl border p-4 text-xs sm:text-sm leading-relaxed ${
                         sec.callout.kind === 'warning'
-                          ? 'border-rose-200 bg-rose-50/60 text-rose-950'
+                          ? 'border-rose-200 border-l-4 border-l-rose-600 bg-rose-50/60 text-rose-950'
                           : sec.callout.kind === 'exam'
-                            ? 'border-sky-200 bg-sky-50/60 text-sky-950'
+                            ? 'border-rose-200 border-l-4 border-l-rose-600 bg-rose-50/60 text-rose-950'
                             : sec.callout.kind === 'origin'
-                              ? 'border-indigo-200 bg-indigo-50/55 text-indigo-950'
+                              ? 'border-indigo-200 border-l-4 border-l-indigo-600 bg-indigo-50/55 text-indigo-950'
                               : sec.callout.kind === 'fun'
-                                ? 'border-emerald-200 bg-emerald-50/55 text-emerald-950'
-                                : 'border-amber-200 bg-amber-50/60 text-amber-950'
+                                ? 'border-emerald-200 border-l-4 border-l-emerald-600 bg-emerald-50/55 text-emerald-950'
+                                : 'border-amber-200 border-l-4 border-l-amber-500 bg-amber-50/60 text-amber-950'
                       }`}
                     >
                       <p className="font-bold flex items-center gap-1.5">
@@ -447,7 +474,7 @@ export function SubjectDetailView({
                 </h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {topic.memoryTricks.map((tr, idx) => (
-                    <div key={idx} className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">
+                    <div key={idx} className="rounded-xl border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50/60 p-4">
                       <p className="text-xs font-bold text-amber-900">{tr.title}</p>
                       <p className="mt-1 text-sm font-semibold text-slate-900">{tr.phrase}</p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-600">{tr.explanation}</p>
@@ -475,7 +502,7 @@ export function SubjectDetailView({
                 setHiddenExamples((prev) => ({ ...prev, [key]: !prev[key] }));
               };
               return (
-                <section className="space-y-3 border-t border-slate-100 pt-6">
+                <section id={`topic-examples-${topic.id}`} className="scroll-mt-28 space-y-3 border-t border-slate-100 pt-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-base font-bold text-slate-900 tabular-nums">
                       ตัวอย่างโจทย์ครบทุกแนวพร้อมวิธีทำทีละขั้น ({examples.length} ตัวอย่าง)
@@ -503,7 +530,7 @@ export function SubjectDetailView({
                       const exKey = `${topic.id}-${idx}`;
                       const isHidden = Boolean(hiddenExamples[exKey]);
                       return (
-                        <div key={exKey} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
+                        <div key={exKey} className="rounded-xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-emerald-50/40 p-4 space-y-2.5">
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <p className="text-sm font-semibold leading-relaxed text-slate-900">
                               <span className="text-[#16324f] tabular-nums">ตัวอย่างที่ {idx + 1}:</span> {ex.problem}

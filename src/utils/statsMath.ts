@@ -125,7 +125,7 @@ export function computeRawStats(values: number[]): RawStatsResult | null {
     if (freq > maxFreq) maxFreq = freq;
   }
   const modes =
-    maxFreq > 1
+    maxFreq > 1 || n === 1
       ? Array.from(counts.entries())
           .filter(([, freq]) => freq === maxFreq)
           .map(([val]) => val)
